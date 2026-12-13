@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "mendery_repair_cafe"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

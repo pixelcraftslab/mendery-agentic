@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mendery Repair Café · Fix it together, free</title>
+<meta name="description" content="Free volunteer-run repair sessions every Saturday. Ask our in-browser agent what we can fix, what to bring, and book a slot.">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="assistant.css">
+<link rel="agent-manifest" href="agent-manifest.json">
+<script type="module" src="script.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="#"><span class="mark">✚</span> Mendery <small>Repair Café</small></a><nav><a href="#fix">What we fix</a><a href="#book">Book a slot</a><a href="#manage">My booking</a><a href="#assistant" class="cta">Ask the assistant</a></nav></header>
+<section class="hero">
+  <div><p class="kicker">Free · Saturdays 10:00 to 14:00 · Volunteer fixers</p>
+  <h1>Don't bin it.<br><em>Mend it</em> with a neighbour.</h1>
+  <p class="lead">Bring a broken lamp, jacket, bike or kettle. A volunteer fixer repairs it together with you, and you learn how. No charge, donations welcome.</p>
+  <div class="row"><a class="btn" href="#assistant">Ask what we can fix</a><a class="btn ghost" href="#book">Book a slot</a></div></div>
+  <div class="hero-card"><h3>Upcoming Saturdays</h3><div id="slot-grid" class="slot-grid"></div><p class="small">Each slot is one hour with one fixer, for one item.</p></div>
+</section>
+<section id="fix" class="two">
+  <div><h2>What we fix</h2><ul id="cat-list" class="cats"></ul></div>
+  <div><h2>What we can't take</h2><ul id="no-list" class="no"></ul><p class="small">Parts policy: common small parts (fuses, switches, zips, brake pads) at cost price. Otherwise bring your own part.</p></div>
+</section>
+<section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+  <h2 id="assistant-heading">Ask Mendery</h2>
+  <p>Describe what's broken. The assistant checks our repair guides and what we accept, finds a free slot, and can book or cancel it for you.</p>
+  <p class="assistant-note">Your messages and this page's data go to the LLM provider shown in the settings below. By default Mendery pays for a free hosted model, so you don't need a key. You can switch to your own key. You confirm anything that cannot be undone before it happens.</p>
+  <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+  <div id="agent-app"><div data-ns-slot="header"></div><div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div><div data-ns-slot="settings"></div></div>
+</section>
+<section id="book" class="card-sec">
+  <h2>Book a repair slot</h2>
+  <form id="book-form" class="form">
+    <label>Category<select id="f-category" required></select></label>
+    <label>Free slot<select id="f-sessionId" required><option value="">Choose a category first</option></select></label>
+    <label>Item<input id="f-item" placeholder="e.g. Desk lamp" required></label>
+    <label>What's wrong<input id="f-fault" placeholder="e.g. flickers when touched"></label>
+    <label>First name<input id="f-firstName" required></label>
+    <label>Last name<input id="f-lastName" required></label>
+    <label class="wide">Email<input id="f-email" type="email" required></label>
+    <button class="btn wide" type="submit">Book this slot</button>
+    <p id="form-error" class="err wide"></p>
+  </form>
+  <div id="receipt" class="receipt" hidden></div>
+</section>
+<section id="manage" class="card-sec">
+  <h2>Manage my booking</h2>
+  <form id="manage-form" class="form inline"><input id="m-code" placeholder="Booking code (MD-XXXX)" required><input id="m-last" placeholder="Last name" required><button class="btn">Look up</button></form>
+  <div id="manage-out"></div>
+  <p class="small">Demo booking to try: code MD-4FQ8, last name Kovač. Bookings live in this page's memory and reset when you reload.</p>
+</section>
+<footer class="foot">Mendery Repair Café is a demo community site by Pixelcraft for the Open Agentic Web Challenge. The agent network is public: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="mendery_repair_cafe.network.json">network</a> · <a href="https://github.com/pixelcraftslab/mendery-agentic">source</a></footer>
+</body></html>

@@ -1,0 +1,86 @@
+{
+  "brand": "Mendery Repair Café Assistant",
+  "networks": [
+    {
+      "name": "mendery_repair_cafe",
+      "front_man": "mendery_assistant",
+      "hocon": "./mendery_repair_cafe.network.json",
+      "description": "Ask what we can fix, get repair tips, find a free slot and book or cancel a repair.",
+      "tags": [
+        "agentified-website",
+        "repair-cafe",
+        "community"
+      ],
+      "sample_queries": [
+        "My kettle switches on but doesn't heat. Can you fix it, and what should I bring?",
+        "When is the next free bike slot?",
+        "Book me a textiles slot next Saturday for a jacket with a broken zip. I'm Ana Silva, ana.silva@example.com.",
+        "Can I bring my microwave?",
+        "Cancel booking MD-4FQ8 under the last name Kovač.",
+        "Can you come to my house and fix my washing machine?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://text.pollinations.ai/openai",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "mendery_repair_cafe",
+    "front_man": "mendery_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#9a3412"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "mendery_repair_cafe",
+        "front_man": "mendery_assistant",
+        "aliases": [
+          "mendery_repair_cafe",
+          "mendery_assistant"
+        ],
+        "url": "mendery_repair_cafe"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_cafe_state",
+      "search_repair_tips",
+      "find_free_slots",
+      "fill_booking_form",
+      "book_repair_slot",
+      "look_up_booking",
+      "cancel_booking"
+    ]
+  }
+}
