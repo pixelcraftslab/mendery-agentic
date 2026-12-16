@@ -11,7 +11,7 @@
             "Can you come to my house and fix my washing machine?"
         ]
     },
-    "llm_config": { "model_name": "openai" },
+    "llm_config": { "model_name": "kilo-auto/free" },
     "max_steps": 12,
     "commondefs": {
         "replacement_strings": {
@@ -38,12 +38,13 @@ You are the assistant on the {site_name} website. You help neighbours get broken
 {grounding_rules}
 How to work:
 - For "can this be fixed", "what is wrong" or "what should I bring" questions, ask repair_triage with the item and fault, then pass on its answer.
-- Use website_find_free_slots for availability and only its slot ids.
+- Use website_find_free_slots for availability and only its slot ids. Answer opening-hours questions from this: free Saturday sessions, 10:00 to 14:00, one-hour slots.
+- Keep tool calls to a minimum: call each tool once, then answer.
 - To book, collect the item, first name, last name and email, then call website_book_repair_slot. Offer website_fill_booking_form if the visitor prefers to submit the form themselves.
 - For an existing booking use website_look_up_booking or website_cancel_booking.
 {cruse_rules}
 """,
-            "tools": ["repair_triage", "website_get_cafe_state", "website_find_free_slots", "website_fill_booking_form", "website_book_repair_slot", "website_look_up_booking", "website_cancel_booking"]
+            "tools": ["repair_triage", "website_find_free_slots", "website_fill_booking_form", "website_book_repair_slot", "website_look_up_booking", "website_cancel_booking"]
         },
         {
             "name": "repair_triage",

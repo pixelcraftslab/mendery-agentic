@@ -52,6 +52,25 @@ export function browserMockCompletion(messages = [], tools = []) {
 // BYOK key is never put in the URL and is sent only to the chosen router as
 // Authorization.
 
+// Pixelcraft addition: a site-funded keyless router allows one request at a time and answers
+// 429 "previous request is still running" otherwise. So requests go through one queue, with
+// a short gap, retries with backoff, a timeout, and an optional second keyless router.
+const QUEUE = { tail: Promise.resolve(), lastEnd: 0 };
+const GAP_MS = 1500;
+const BACKOFF_MS = [4000, 6000, 8000, 10000, 12000, 15000];
+const FALLBACK_ROUTERS = [{ baseUrl: "https://ai-gateway.kilo.ai/api/v1", model: "nvidia/nemotron-3.5-lightning:free" }, { baseUrl: "https://api.llm7.io/v1", model: "gpt-oss:20b" }];
+const sleep = (ms, signal) => new Promise((resolve, reject) => {
+  const t = setTimeout(resolve, ms);
+  signal?.addEventListener?.("abort", () => { clearTimeout(t); reject(signal.reason || new DOMException("Aborted", "AbortError")); }, { once: true });
+});
+function retryable(err) {
+  if (!err || err.name === "AbortError") return false;
+  const status = err.status || 0;
+  if (status === 429 || status >= 500) return true;
+  if (status) return false;
+  return /still running|rate|limit|429|busy|try again|timed out|Couldn.t connect|failed to fetch|network/i.test(String(err.message || err));
+}
+
 export class LlmClient {
   constructor({ baseUrl, apiKey, trace, mock, publisherFunded }) {
     this.baseUrl = (baseUrl || "").replace(/\/$/, "");
@@ -66,7 +85,50 @@ export class LlmClient {
   // messages: [{role, content, tool_calls?, tool_call_id?, name?}]
   // tools: [{type:'function', function:{name, description, parameters}}]
   // onContentDelta: (text) => void  — streamed natural-language tokens
-  async chat({ model, messages, tools, origin, parentSpan, onContentDelta, signal }) {
+  async chat(args) {
+    if (!this.publisherFunded || this.baseUrl === "browser://mock") return this._chat(args);
+    const run = QUEUE.tail.catch(() => {}).then(() => this._chatWithRetry(args));
+    QUEUE.tail = run.catch(() => {});
+    return run;
+  }
+
+  async _chatWithRetry(args) {
+    const { signal } = args;
+    let lastErr;
+    for (let attempt = 0; attempt <= BACKOFF_MS.length; attempt++) {
+      signal?.throwIfAborted?.();
+      const wait = QUEUE.lastEnd + GAP_MS - Date.now();
+      if (wait > 0) await sleep(wait, signal);
+      try {
+        const t0 = Date.now();
+        const res = await this._chat(args);
+        console.info("[mendery] model call ok in", Date.now() - t0, "ms; tool calls:", res.toolCalls.map((t) => t.function.name).join(",") || "none", "; prompt chars:", JSON.stringify(args.messages).length);
+        QUEUE.lastEnd = Date.now();
+        return res;
+      } catch (err) {
+        QUEUE.lastEnd = Date.now();
+        console.info("[mendery] model call failed:", err?.status || "", String(err?.message || err).slice(0, 120));
+        lastErr = err;
+        if (!retryable(err)) break;
+        if (attempt < BACKOFF_MS.length) {
+          console.info("[mendery] model retry", attempt + 1, String(err.message || err).slice(0, 120));
+          this.trace?.note?.("model_retry", { attempt: attempt + 1, error: String(err.message || err).slice(0, 160) });
+          await sleep(BACKOFF_MS[attempt] + Math.random() * 800, signal);
+        }
+      }
+    }
+    if (retryable(lastErr) || lastErr?.status === 413) {
+      for (const fb of FALLBACK_ROUTERS) {
+        try {
+          const alt = new LlmClient({ baseUrl: fb.baseUrl, apiKey: "", trace: this.trace, mock: false, publisherFunded: true });
+          return await alt._chat({ ...args, model: fb.model });
+        } catch (err) { if (err?.name === "AbortError") throw err; }
+      }
+    }
+    throw lastErr;
+  }
+
+  async _chat({ model, messages, tools, origin, parentSpan, onContentDelta, signal }) {
     model = normalizeModelName(model);
     // A real (non-mock) router with no API key: refuse rather than forward the
     // placeholder "demo" to a live provider (which returns a confusing 401). This
@@ -124,12 +186,19 @@ export class LlmClient {
       if (hostOf(this.baseUrl) === "api.anthropic.com") {
         headers["anthropic-dangerous-direct-browser-access"] = "true";
       }
-      const resp = await fetch(`${this.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(body),
-        signal,
-      });
+      const ctrl = new AbortController();
+      const onAbort = () => ctrl.abort(signal.reason);
+      signal?.addEventListener?.("abort", onAbort, { once: true });
+      const timer = setTimeout(() => ctrl.abort(new Error("The AI provider timed out. Try again.")), 75000);
+      let resp;
+      try {
+        resp = await fetch(`${this.baseUrl}/chat/completions`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body),
+          signal: ctrl.signal,
+        });
+      } finally { clearTimeout(timer); signal?.removeEventListener?.("abort", onAbort); }
       if (!resp.ok) {
         const txt = await resp.text().catch(() => "");
         // A publisher-funded router's plain-text refusal (its free allowance is used

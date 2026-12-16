@@ -9,6 +9,7 @@
 // sandboxed coded tool, REST/toolbox tool, remote fetched-and-run network) executes
 // identically regardless of which loop drives it. The engine selects via ctx.useLangGraph.
 
+import { fallbackReply } from "./fallback-reply.js";
 import { ChatMessageType, filterSlyData, allowedDownstreamSly, allowedFromDownstreamSly, parseExternalAgent } from "./kernel.js";
 import { actionContext, pickSlyData, proposalRefs } from "./actions.js";
 import { parseAgentResponse, agentPresentationContext, normalizePresentation, consolidateIntakePresentations } from "./cruse.js";
@@ -706,8 +707,20 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
         applyPendingSteering(ctx.turnControl, (text) => messages.push({ role: "user", content: text }));
       }
       const onContentDelta = isTopFrontMan ? (t) => ctx.onAnswerDelta?.(t) : undefined;
-      const attempt = await runInterruptibleModelCall(isTopFrontMan ? ctx.turnControl : null, (signal) =>
-        llm.chat({ model, messages, tools: toolSchemas, origin, parentSpan: agentSpan, onContentDelta, signal }));
+      let attempt;
+      try {
+        attempt = await runInterruptibleModelCall(isTopFrontMan ? ctx.turnControl : null, (signal) =>
+          llm.chat({ model, messages, tools: toolSchemas, origin, parentSpan: agentSpan, onContentDelta, signal }));
+      } catch (err) {
+        // Pixelcraft addition: if the model is unreachable after retries but a tool already
+        // ran, answer from that tool result instead of leaving the visitor without a reply.
+        const text = err?.name === "AbortError" ? null : fallbackReply(messages);
+        if (!text) throw err;
+        trace.note("model_fallback_reply", { parent: agentSpan, origin, error: String(err?.message || err).slice(0, 160) });
+        if (onContentDelta) onContentDelta(text);
+        finalText = text;
+        break;
+      }
       if (attempt.interrupted) {
         step -= 1; // steering retries the same model step; it is not an agent step
         continue;

@@ -24,8 +24,16 @@ cd site && npx serve .        # or any static server
 node --test "tests/*.test.mjs"
 ```
 
-## Limits
-The free public model endpoint allows one request at a time and short prompts, so a busy moment can show "wait a minute"; picking another provider in ⚙ settings avoids that. Bookings are stored in page memory only (it's a demo site).
+## Reliability on a free model
+The default router is a free, keyless OpenAI-compatible gateway (Kilo Gateway, free models). The previous default, Pollinations' anonymous endpoint, started rejecting uncached requests with HTTP 400 "Invalid model or alias" in December 2026. Pixelcraft's changes to the bundled runtime (all marked "Pixelcraft addition"):
+- `runtime/llm.js`: every model request goes through one queue (one in flight, 1.5 s apart), retries with backoff on 429, "previous request still running" and 5xx, times out stalled calls after 75 s, and tries other keyless models and routers (Kilo Gateway nemotron lightning, then api.llm7.io, best effort) if the first keeps failing.
+- `runtime/fallback-reply.js` and `runtime/runner.js`: if the model still can't be reached after a tool ran, the reply is templated from the tool result (booking code, slots, refusal reason), so the visitor always gets an answer.
+- The free model can be slow (up to about 45 s per call at busy times). A visitor can pick another provider in ⚙ AI model settings.
+
+Bookings are stored in page memory only (it's a demo site).
+
+## Demo video
+`media/mendery-final-silent.mp4` (the submission video) is recorded headless by `node scripts/record-final.mjs` (Playwright + Chrome, 1920x1080, captions drawn on the page) and cut with the waits for the model sped up. `scripts/e2e-demo.mjs` with `RECORD=1` is the earlier 1280x800 recorder. Without `RECORD=1` the same script is an end-to-end check of the live site: ask, find slots, fill, book with confirmation, booking code, then a declined request.
 
 ## Credits and license
 Site code © Pixelcraft, MIT (see LICENSE). The browser runtime in `site/runtime/` is from cognizant-ai-labs/agentic-web, Apache-2.0, lightly patched.

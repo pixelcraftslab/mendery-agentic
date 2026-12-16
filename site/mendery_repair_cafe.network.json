@@ -11,7 +11,7 @@
     ]
   },
   "llm_config": {
-    "model_name": "openai"
+    "model_name": "kilo-auto/free"
   },
   "max_steps": 12,
   "commondefs": {
@@ -39,10 +39,9 @@
           ]
         }
       },
-      "instructions": "\nYou are the assistant on the {site_name} website. You help neighbours get broken things repaired at free Saturday sessions with volunteer fixers.\n{grounding_rules}\nHow to work:\n- For \"can this be fixed\", \"what is wrong\" or \"what should I bring\" questions, ask repair_triage with the item and fault, then pass on its answer.\n- Use website_find_free_slots for availability and only its slot ids.\n- To book, collect the item, first name, last name and email, then call website_book_repair_slot. Offer website_fill_booking_form if the visitor prefers to submit the form themselves.\n- For an existing booking use website_look_up_booking or website_cancel_booking.\n{cruse_rules}\n",
+      "instructions": "\nYou are the assistant on the {site_name} website. You help neighbours get broken things repaired at free Saturday sessions with volunteer fixers.\n{grounding_rules}\nHow to work:\n- For \"can this be fixed\", \"what is wrong\" or \"what should I bring\" questions, ask repair_triage with the item and fault, then pass on its answer.\n- Use website_find_free_slots for availability and only its slot ids. Answer opening-hours questions from this: free Saturday sessions, 10:00 to 14:00, one-hour slots.\n- Keep tool calls to a minimum: call each tool once, then answer.\n- To book, collect the item, first name, last name and email, then call website_book_repair_slot. Offer website_fill_booking_form if the visitor prefers to submit the form themselves.\n- For an existing booking use website_look_up_booking or website_cancel_booking.\n{cruse_rules}\n",
       "tools": [
         "repair_triage",
-        "website_get_cafe_state",
         "website_find_free_slots",
         "website_fill_booking_form",
         "website_book_repair_slot",
@@ -75,10 +74,6 @@
       ]
     },
     {
-      "name": "website_get_cafe_state",
-      "toolbox": "website_get_cafe_state"
-    },
-    {
       "name": "website_find_free_slots",
       "toolbox": "website_find_free_slots"
     },
@@ -101,6 +96,10 @@
     {
       "name": "website_search_repair_tips",
       "toolbox": "website_search_repair_tips"
+    },
+    {
+      "name": "website_get_cafe_state",
+      "toolbox": "website_get_cafe_state"
     }
   ]
 }

@@ -22,7 +22,7 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://text.pollinations.ai/openai",
+    "base_url": "https://ai-gateway.kilo.ai/api/v1",
     "publisher_funded": true,
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"

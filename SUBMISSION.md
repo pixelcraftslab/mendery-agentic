@@ -11,8 +11,8 @@ Deadline: Jan 11, 2027, 8:00 am PST (16:00 UTC, 17:00 Skopje time).
 | Code repository | https://github.com/pixelcraftslab/mendery-agentic |
 | Agent manifest | https://mendery-repair-cafe.netlify.app/agent-manifest.json |
 | Built with | Neuro SAN HOCON, agentic-web nsdeploy runtime, JavaScript, HTML/CSS, Netlify |
-| Video (public YouTube, under 2 min) | Upload media/mendery-demo.mp4 with **your own voice narration** (the rules don't allow AI voices), then paste the YouTube link |
-| Screenshots | media/booked.png, media/chat.png |
+| Video (public YouTube, under 2 min) | media/mendery-final-silent.mp4 (1:26, silent, 1920x1080, with on-screen captions). The rules need your own voice (no AI voice): record a voice-over using the timed narration script below, upload to YouTube as public, paste the link |
+| Screenshots | media/booked.png (booking made, code shown), media/chat.png (declined request) |
 | Team / contact | Pixelcraft, swbt0r8x@mail.grokbot.com |
 | Otari email | Not needed (Otari isn't used; the default router is publisher-funded) |
 
@@ -27,9 +27,24 @@ Deadline: Jan 11, 2027, 8:00 am PST (16:00 UTC, 17:00 Skopje time).
 
 **What's next.** Real persistence, volunteer schedules, and more bridge actions for nearby cafés.
 
-## Narration script (under 2 minutes, read in your own voice)
-1. "This is Mendery, a repair café website built to the Agentic Web minimum spec."
-2. "Its assistant only knows what the site's actions return. I ask about my kettle, and a triage agent checks the café's guides."
-3. "Now I ask it to book. It finds a free slot, and before anything irreversible happens the browser asks me to confirm."
-4. "Ask for a home visit and it says no plainly, then tells me what the café does offer."
-5. "The manifest, the action schemas and the bridge are all public. The code is on GitHub."
+## Narration script for media/mendery-final-silent.mp4 (timed, read in your own voice)
+The video is 1:26 long (86.5 s), silent, 1920x1080, with on-screen captions. The waits for the AI model are sped up. Start each line at its timestamp. The script is about 150 words, about 1:05 of speech at a relaxed pace, so each line fits its slot. The rules need your own voice (no AI voice).
+
+| Time | On screen | Say |
+|---|---|---|
+| 0:00 | Home page, caption "Mendery … (Pixelcraft)" | This is Mendery, a repair café site built to the Agentic Web minimum spec. |
+| 0:08 | Step 1: typing the kettle question | I ask about my kettle, which won't heat. |
+| 0:12 | Step 1: the assistant works (sped up) | A triage agent checks the café's own repair guides. |
+| 0:19 | Step 1: answer: kettles accepted, likely causes, what to bring | Kettles are accepted. It lists likely causes and what to bring. |
+| 0:25 | Step 2: fresh chat, asking for free appliance slots | In a fresh chat, I ask for free slots, a read-only action. |
+| 0:30 | Step 2: table of free slots | Here are the free Saturday slots. |
+| 0:34 | Step 3: asking it to fill the booking form | Next, I ask it to fill in the booking form. |
+| 0:42 | Step 3: form filled, "Nothing is booked yet" | It fills the form for review. Nothing is booked yet. |
+| 0:46 | The filled booking form on the page | Here is the filled form on the page. |
+| 0:51 | Step 4: "Looks right. Book it now." | I tell it to book. |
+| 0:53 | Confirmation dialog "Book this repair slot?" | Booking is irreversible, so the browser asks me to confirm. |
+| 1:00 | Booking code MD-H0XV in the chat | After I confirm, the booking code appears in the chat. |
+| 1:04 | Receipt on the page: "Booked! Your code is MD-H0XV" | And the same code is shown on the page. |
+| 1:12 | Step 5: asking for a home visit for a washing machine | Finally, I ask for a home visit. |
+| 1:17 | Step 5: "No — Mendery cannot do home visits…" | It says no, and explains what the café does offer. |
+| 1:21 | Closing caption "Mendery Repair Café · Pixelcraft" | The manifest, schemas and code are public on GitHub. |
