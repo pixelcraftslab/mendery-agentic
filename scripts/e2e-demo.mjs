@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 // Full live flow with captions. RECORD=1 records video to media/raw. RUN=name labels the log.
-const base = process.env.BASE || 'https://mendery-repair-cafe.netlify.app/';
+const base = process.env.BASE || 'https://mendery-repair-cafe.pages.dev/';
 const record = !!process.env.RECORD;
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, recordVideo: record ? { dir: '/workspace/mendery/media/raw', size: { width: 1280, height: 800 } } : undefined });

@@ -2,7 +2,7 @@
 
 Mendery is a demo repair café site that follows the **Minimum Viable Specification for a Worldwide Agentic Web** (MVP Profile 0.3, cognizant-ai-labs/agentic-web). Visitors can chat with an on-page assistant that answers from the site's own data and acts on the page through declared, typed website actions. Irreversible steps always ask the visitor to confirm in the browser first.
 
-Live: https://mendery-repair-cafe.netlify.app
+Live: https://mendery-repair-cafe.pages.dev
 
 ## What the assistant can do
 - Say whether Mendery accepts an item and what to bring (a `repair_triage` specialist agent searches the café's repair guides).

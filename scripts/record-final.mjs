@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 // Headless recording of the full Mendery flow with captions. Writes media/raw/*.webm and /tmp/mendery-events.json.
-const base = process.env.BASE || 'https://mendery-repair-cafe.netlify.app/';
+const base = process.env.BASE || 'https://mendery-repair-cafe.pages.dev/';
 const W = 1920, H = 1080;
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
 const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: '/workspace/mendery/media/raw', size: { width: W, height: H } } });
